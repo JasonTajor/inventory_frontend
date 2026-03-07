@@ -34,31 +34,39 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { stockApi, type InventorySummaryItem } from "@/api/stockApi";
+import StockAdjustmentModal from "./StockAdjustmentModal";
+import { Plus, History } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function InventoryPage() {
-    const data = [
-        { item: "Chocolate Muffin", type: "Product", quantity: 50, unit: "pcs", minStock: 20, status: "Safe" },
-        { item: "Red Velvet Cupcake", type: "Product", quantity: 20, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "Double Choco Muffin", type: "Product", quantity: 15, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "All-Purpose Flour", type: "Raw Material", quantity: 100, unit: "kg", minStock: 20, status: "Safe" },
-        { item: "Butter", type: "Raw Material", quantity: 20, unit: "kg", minStock: 10, status: "Safe" },
-        { item: "Chocolate Muffin", type: "Product", quantity: 50, unit: "pcs", minStock: 20, status: "Safe" },
-        { item: "Red Velvet Cupcake", type: "Product", quantity: 20, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "Double Choco Muffin", type: "Product", quantity: 15, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "All-Purpose Flour", type: "Raw Material", quantity: 100, unit: "kg", minStock: 20, status: "Safe" },
-        { item: "Butter", type: "Raw Material", quantity: 20, unit: "kg", minStock: 10, status: "Safe" },
-        { item: "Chocolate Muffin", type: "Product", quantity: 50, unit: "pcs", minStock: 20, status: "Safe" },
-        { item: "Red Velvet Cupcake", type: "Product", quantity: 20, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "Double Choco Muffin", type: "Product", quantity: 15, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "All-Purpose Flour", type: "Raw Material", quantity: 100, unit: "kg", minStock: 20, status: "Safe" },
-        { item: "Butter", type: "Raw Material", quantity: 20, unit: "kg", minStock: 10, status: "Safe" },
-        { item: "Chocolate Muffin", type: "Product", quantity: 50, unit: "pcs", minStock: 20, status: "Safe" },
-        { item: "Red Velvet Cupcake", type: "Product", quantity: 20, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "Double Choco Muffin", type: "Product", quantity: 15, unit: "pcs", minStock: 15, status: "Low Stock" },
-        { item: "All-Purpose Flour", type: "Raw Material", quantity: 100, unit: "kg", minStock: 20, status: "Safe" },
-        { item: "Butter", type: "Raw Material", quantity: 20, unit: "kg", minStock: 10, status: "Safe" },
-    ];
+    const [data, setData] = useState<InventorySummaryItem[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isAdjustmentModalOpen, setIsAdjustmentModalOpen] = useState(false);
+    const [selectedItemForAdjustment, setSelectedItemForAdjustment] = useState<InventorySummaryItem | null>(null);
+
+    const fetchData = async () => {
+        setIsLoading(true);
+        try {
+            const result = await stockApi.getInventorySummary();
+            setData(result);
+        } catch (error) {
+            console.error("Failed to fetch inventory:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [typeFilter, setTypeFilter] = useState("All");
@@ -67,11 +75,17 @@ export default function InventoryPage() {
 
     const uniqueTypes = Array.from(new Set(data.map(item => item.type)));
 
-    const filteredData = data.filter(item => {
+    const filteredData = data.filter(dataItem => {
         const query = searchQuery.toLowerCase();
-        const matchesSearch = item.item.toLowerCase().includes(query) ||
-            item.status.toLowerCase().includes(query);
-        const matchesType = typeFilter === "All" || item.type === typeFilter;
+        // Fallback for id vs item if they exist
+        const itemName = (dataItem.item || dataItem.id || "").toLowerCase();
+
+        const matchesSearch = itemName.includes(query) ||
+            dataItem.type.toLowerCase().includes(query) ||
+            dataItem.status.toLowerCase().includes(query) ||
+            (dataItem.quantity && dataItem.quantity.toString().includes(query));
+
+        const matchesType = typeFilter === "All" || dataItem.type === typeFilter;
         return matchesSearch && matchesType;
     });
 
@@ -120,9 +134,27 @@ export default function InventoryPage() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <Button
-                            size={"sm"}
-                        >Add Inventory</Button>
+                        <div className="flex gap-2">
+                            <Button
+                                size={"sm"}
+                                variant={"outline"}
+                                className="border-primary/20 text-primary font-bold hover:bg-primary/5"
+                                onClick={() => {
+                                    setSelectedItemForAdjustment(null);
+                                    setIsAdjustmentModalOpen(true);
+                                }}
+                            >
+                                <History className="w-4 h-4 mr-1" />
+                                Adjust Stock
+                            </Button>
+                            <Button
+                                size={"sm"}
+                                className="font-bold shadow-glow"
+                            >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add Inventory
+                            </Button>
+                        </div>
 
                     </div>
 
@@ -143,24 +175,54 @@ export default function InventoryPage() {
                     <TableHead className="w-12"></TableHead>
                 </TableHeader>
                 <TableBody>
-                    {paginatedData.length === 0 ? (
+                    {isLoading ? (
+                        <TableRow>
+                            <TableCell colSpan={8} className="text-center py-20 text-muted-foreground animate-pulse font-medium italic">
+                                Loading inventory data...
+                            </TableCell>
+                        </TableRow>
+                    ) : paginatedData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={8} className="text-center py-4 text-muted-foreground">
                                 No inventory items found.
                             </TableCell>
                         </TableRow>
                     ) : (
-                        paginatedData.map((item, idx) => (
-                            <TableRow key={idx}>
+                        paginatedData.map((item) => (
+                            <TableRow key={item.id}>
                                 <TableCell>
                                     <Checkbox />
                                 </TableCell>
-                                <TableCell>{item.item}</TableCell>
-                                <TableCell>{item.type}</TableCell>
-                                <TableCell>{item.quantity}</TableCell>
-                                <TableCell>{item.unit}</TableCell>
-                                <TableCell>{item.minStock}</TableCell>
-                                <TableCell>{item.status}</TableCell>
+                                <TableCell className="font-medium text-primary">{item.item}</TableCell>
+                                <TableCell>
+                                    <span className="px-2 py-0.5 bg-muted rounded text-[10px] font-bold uppercase">
+                                        {item.type}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="font-bold flex items-center gap-2">
+                                    {item.quantity}
+                                    {item.type === "Product" && (
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger>
+                                                    <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase font-black border-amber-200 text-amber-600 bg-amber-50">Calc</Badge>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    Potential builds based on material stock
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    )}
+                                </TableCell>
+                                <TableCell className="text-muted-foreground text-xs uppercase">{item.unit}</TableCell>
+                                <TableCell className="text-muted-foreground text-xs">{item.minStock}</TableCell>
+                                <TableCell>
+                                    <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${item.status === 'Safe' || item.status === 'Available' ? 'bg-green-500/10 text-green-600' :
+                                        item.status === 'Low Stock' ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'
+                                        }`}>
+                                        {item.status}
+                                    </span>
+                                </TableCell>
                                 <TableCell>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -172,6 +234,12 @@ export default function InventoryPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem><Eye className="mr-2 h-4 w-4" /> View Details</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => {
+                                                setSelectedItemForAdjustment(item);
+                                                setIsAdjustmentModalOpen(true);
+                                            }}>
+                                                <History className="mr-2 h-4 w-4" /> Adjust Stock
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem className="text-red-600"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
@@ -215,6 +283,18 @@ export default function InventoryPage() {
                     </Pagination>
                 </div>
             )}
+            <StockAdjustmentModal
+                isOpen={isAdjustmentModalOpen}
+                onClose={() => setIsAdjustmentModalOpen(false)}
+                onSuccess={fetchData}
+                initialItem={selectedItemForAdjustment}
+            />
+
+            <style>{`
+                .shadow-glow {
+                    box-shadow: 0 0 15px -5px rgba(var(--primary-rgb), 0.2);
+                }
+            `}</style>
         </div >
     );
 }

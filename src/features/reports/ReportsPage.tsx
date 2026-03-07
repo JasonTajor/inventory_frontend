@@ -38,10 +38,18 @@ import { useState } from "react";
 
 export default function ReportsPage() {
     const data = [
-        { report: "Sales Report", period: "01-Mar-2026 to 05-Mar-2026", total: "$220" },
+        { report: "Sales Report", period: "01-Mar-2026 to 05-Mar-2026", total: "₱220" },
         { report: "Low Stock Report", period: "05-Mar-2026", total: "2 Items" },
         { report: "Raw Material Usage", period: "01-Mar-2026 to 05-Mar-2026", total: "120 kg Flour, 50 kg Sugar" },
         { report: "Product Performance", period: "01-Mar-2026 to 05-Mar-2026", total: "Chocolate Muffin: 50 sold" },
+        { report: "Monthly Revenue", period: "Feb-2026", total: "₱4,500" },
+        { report: "Supplier Deliveries", period: "01-Mar-2026 to 05-Mar-2026", total: "5 Deliveries Received" },
+        { report: "Waste Log", period: "01-Mar-2026 to 05-Mar-2026", total: "5 kg Flour Discarded" },
+        { report: "Employee Attendance", period: "01-Mar-2026 to 05-Mar-2026", total: "100% Attendance" },
+        { report: "Top Selling Items", period: "Feb-2026", total: "1: Croissant, 2: Chocolate Muffin" },
+        { report: "Quarterly Expenses", period: "Q1 2026", total: "₱12,300" },
+        { report: "Inventory Variance", period: "05-Mar-2026", total: "-2 pcs Chocolate Muffin" },
+        { report: "Customer Feedback", period: "Feb-2026", total: "4.8/5.0 Average Rating" },
     ];
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -54,7 +62,9 @@ export default function ReportsPage() {
     const filteredData = data.filter(item => {
         const query = searchQuery.toLowerCase();
         const matchesSearch = item.report.toLowerCase().includes(query) ||
+            item.period.toLowerCase().includes(query) ||
             item.total.toLowerCase().includes(query);
+
         const matchesPeriod = periodFilter === "All" || item.period === periodFilter;
         return matchesSearch && matchesPeriod;
     });

@@ -8,10 +8,17 @@ import Header from "@/components/layout/Header";
 import DashboardPage from "@/features/dashboard/DashboardPage";
 import ProductsPage from "@/features/products/ProductsPage";
 import RawMaterialsPage from "@/features/rawMaterials/RawMaterialsPage";
-import SuppliersPage from "@/features/suppliers/SuppliersPage";
+import Vendors from "@/features/rawMaterials/Vendors";
 import OrdersPage from "@/features/orders/OrdersPage";
 import InventoryPage from "@/features/inventory/InventoryPage";
 import ReportsPage from "@/features/reports/ReportsPage";
+import PendingOrders from "@/features/orders/PendingOrders";
+import CategoriesPage from "@/features/products/CategoriesPage";
+import BOMPage from "@/features/production/BOMPage";
+import MRPPage from "@/features/production/MRPPage";
+import StockMovementPage from "@/features/inventory/StockMovementPage";
+import ReplenishmentPage from "@/features/inventory/ReplenishmentPage";
+
 
 export default function App() {
   return (
@@ -27,11 +34,17 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<DashboardPage />} />
                   <Route path="/products" element={<ProductsPage />} />
+                  <Route path="/products/categories" element={<CategoriesPage />} />
                   <Route path="/raw-materials" element={<RawMaterialsPage />} />
-                  <Route path="/suppliers" element={<SuppliersPage />} />
+                  <Route path="/raw-materials/vendors" element={<Vendors />} />
                   <Route path="/orders" element={<OrdersPage />} />
+                  <Route path="/orders/pending" element={<PendingOrders />} />
                   <Route path="/inventory" element={<InventoryPage />} />
                   <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/production/bom" element={<BOMPage />} />
+                  <Route path="/production/mrp" element={<MRPPage />} />
+                  <Route path="/inventory/movements" element={<StockMovementPage />} />
+                  <Route path="/inventory/replenishment" element={<ReplenishmentPage />} />
                 </Routes>
               </main>
             </div>

@@ -18,7 +18,6 @@ import {
     LayoutDashboard,
     Package,
     Boxes,
-    Truck,
     ShoppingCart,
     ClipboardList,
     ChevronRight,
@@ -114,26 +113,27 @@ export default function AppSidebar() {
                                 </SidebarMenuItem>
                             </Collapsible>
 
-                            {/* Suppliers */}
-                            <Collapsible defaultOpen={location.pathname.startsWith("/suppliers")} className="group/collapsible">
+
+                            {/* Production */}
+                            <Collapsible defaultOpen={location.pathname.startsWith("/production")} className="group/collapsible">
                                 <SidebarMenuItem>
                                     <CollapsibleTrigger asChild>
-                                        <SidebarMenuButton isActive={location.pathname.startsWith("/suppliers")}>
-                                            <Truck className="h-4 w-4" />
-                                            <span>Suppliers</span>
+                                        <SidebarMenuButton isActive={location.pathname.startsWith("/production")}>
+                                            <Package className="h-4 w-4" />
+                                            <span>Production</span>
                                             <ChevronRight className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-90" />
                                         </SidebarMenuButton>
                                     </CollapsibleTrigger>
                                     <CollapsibleContent>
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/suppliers"}>
-                                                    <Link to="/suppliers">All Suppliers</Link>
+                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/production/bom"}>
+                                                    <Link to="/production/bom">BOM (Recipes)</Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                             <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/suppliers/performance"}>
-                                                    <Link to="/suppliers/performance">Performance</Link>
+                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/production/mrp"}>
+                                                    <Link to="/production/mrp">MRP Planning</Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                         </SidebarMenuSub>
@@ -186,8 +186,13 @@ export default function AppSidebar() {
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                             <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/inventory/history"}>
-                                                    <Link to="/inventory/history">History Log</Link>
+                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/inventory/movements"}>
+                                                    <Link to="/inventory/movements">Stock Movements</Link>
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                            <SidebarMenuSubItem>
+                                                <SidebarMenuSubButton asChild isActive={location.pathname === "/inventory/replenishment"}>
+                                                    <Link to="/inventory/replenishment">Replenishment</Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                         </SidebarMenuSub>

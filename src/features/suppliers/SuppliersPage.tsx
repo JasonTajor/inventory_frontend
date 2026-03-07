@@ -42,6 +42,12 @@ export default function SuppliersPage() {
         { id: "S002", name: "Sweet Ingredients Ltd.", contact: "0912-555-1234", email: "sales@sweetingredients.com", location: "Quezon City" },
         { id: "S003", name: "DairyFarm Inc.", contact: "0912-888-4321", email: "dairy@farminc.com", location: "Cavite" },
         { id: "S004", name: "Farm Fresh Eggs", contact: "0912-111-2222", email: "eggs@farmfresh.com", location: "Laguna" },
+        { id: "S005", name: "ChocoWorld", contact: "0912-999-8888", email: "orders@chocoworld.ph", location: "Makati" },
+        { id: "S006", name: "Nutty Farms", contact: "0912-444-5555", email: "supply@nuttyfarms.com", location: "Batangas" },
+        { id: "S007", name: "Global Packaging", contact: "0912-777-6666", email: "hello@globalpack.com", location: "Pasig" },
+        { id: "S008", name: "Flour Mills Corp.", contact: "0912-234-5678", email: "sales@flourmills.ph", location: "Valenzuela" },
+        { id: "S009", name: "Fresh Fruits Delivery", contact: "0912-876-5432", email: "fresh@fruitsdelivery.com", location: "Tagaytay" },
+        { id: "S010", name: "Premium Spices", contact: "0912-321-0987", email: "contact@premiumspices.com", location: "Manila" },
     ];
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -55,7 +61,10 @@ export default function SuppliersPage() {
         const query = searchQuery.toLowerCase();
         const matchesSearch = item.name.toLowerCase().includes(query) ||
             item.id.toLowerCase().includes(query) ||
-            item.contact.toLowerCase().includes(query);
+            item.contact.toLowerCase().includes(query) ||
+            item.email.toLowerCase().includes(query) ||
+            item.location.toLowerCase().includes(query);
+
         const matchesLocation = locationFilter === "All" || item.location === locationFilter;
         return matchesSearch && matchesLocation;
     });
